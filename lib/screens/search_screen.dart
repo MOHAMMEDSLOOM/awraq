@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
 import 'dart:convert';
+
+import 'package:flutter/material.dart';
+
 import '../data/awraq_store.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -50,15 +52,19 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
+
     _loadSections();
-    _search();
+
     searchController.addListener(_search);
+
+    _search();
   }
 
   @override
   void dispose() {
     searchController.removeListener(_search);
     searchController.dispose();
+
     super.dispose();
   }
 
@@ -94,6 +100,8 @@ class _SearchScreenState extends State<SearchScreen> {
       setState(() {
         results = data;
       });
+    } catch (e) {
+      debugPrint('Search error: $e');
     } finally {
       loading = false;
     }
@@ -152,7 +160,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 padding: const EdgeInsets.all(18),
                 child: SingleChildScrollView(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
                     children: [
                       const Text(
                         'تصفية نتائج البحث',
@@ -161,6 +170,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+
                       const SizedBox(height: 18),
 
                       DropdownButtonFormField<String?>(
@@ -243,8 +253,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           border: OutlineInputBorder(),
                         ),
                         onChanged: (value) {
-                          selectedTag =
-                              value.trim().isEmpty ? null : value.trim();
+                          selectedTag = value.trim().isEmpty
+                              ? null
+                              : value.trim();
                         },
                       ),
 
@@ -252,22 +263,28 @@ class _SearchScreenState extends State<SearchScreen> {
 
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('الأوراق المثبتة فقط'),
+                        title: const Text(
+                          'الأوراق المثبتة فقط',
+                        ),
                         value: pinnedFilter == true,
                         onChanged: (value) {
                           updateSheet(() {
-                            pinnedFilter = value ? true : null;
+                            pinnedFilter =
+                                value ? true : null;
                           });
                         },
                       ),
 
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('الأوراق المفضلة فقط'),
+                        title: const Text(
+                          'الأوراق المفضلة فقط',
+                        ),
                         value: favoriteFilter == true,
                         onChanged: (value) {
                           updateSheet(() {
-                            favoriteFilter = value ? true : null;
+                            favoriteFilter =
+                                value ? true : null;
                           });
                         },
                       ),
@@ -282,7 +299,9 @@ class _SearchScreenState extends State<SearchScreen> {
                               ? 'غير محدد'
                               : _formatDate(fromDate!),
                         ),
-                        trailing: const Icon(Icons.calendar_month),
+                        trailing: const Icon(
+                          Icons.calendar_month,
+                        ),
                         onTap: () async {
                           await _selectDate(true);
                           updateSheet(() {});
@@ -297,7 +316,9 @@ class _SearchScreenState extends State<SearchScreen> {
                               ? 'غير محدد'
                               : _formatDate(toDate!),
                         ),
-                        trailing: const Icon(Icons.calendar_month),
+                        trailing: const Icon(
+                          Icons.calendar_month,
+                        ),
                         onTap: () async {
                           await _selectDate(false);
                           updateSheet(() {});
@@ -319,7 +340,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           await _resetFilters();
                           updateSheet(() {});
                         },
-                        child: const Text('إزالة جميع الفلاتر'),
+                        child: const Text(
+                          'إزالة جميع الفلاتر',
+                        ),
                       ),
                     ],
                   ),
@@ -335,7 +358,10 @@ class _SearchScreenState extends State<SearchScreen> {
   Color _parseColor(String value) {
     try {
       final hex = value.replaceFirst('#', '');
-      return Color(int.parse('FF$hex', radix: 16));
+
+      return Color(
+        int.parse('FF$hex', radix: 16),
+      );
     } catch (_) {
       return Colors.white;
     }
@@ -353,6 +379,11 @@ class _SearchScreenState extends State<SearchScreen> {
     return '${text.substring(0, 120)}...';
   }
 
+  // فك الوسوم المحفوظة بصيغة JSON.
+  List<dynamic> __decodeTags(String value) {
+    return jsonDecode(value) as List<dynamic>;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -366,6 +397,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ],
       ),
+
       body: Column(
         children: [
           Padding(
@@ -390,7 +422,9 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
 
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+            ),
             child: Row(
               children: [
                 Text(
@@ -399,7 +433,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 const Spacer(),
+
                 if (selectedSection != null ||
                     selectedColor != null ||
                     pinnedFilter == true ||
@@ -464,18 +500,20 @@ class _SearchScreenState extends State<SearchScreen> {
                       try {
                         tags = tagsJson.isEmpty
                             ? []
-                            : List<dynamic>.from(
-                                __decodeTags(tagsJson),
-                              );
+                            : __decodeTags(tagsJson);
                       } catch (_) {
                         tags = [];
                       }
 
                       return Card(
-                        margin: const EdgeInsets.only(bottom: 10),
+                        margin: const EdgeInsets.only(
+                          bottom: 10,
+                        ),
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
-                          onTap: () => widget.onOpenNote(note),
+                          onTap: () {
+                            widget.onOpenNote(note);
+                          },
                           child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Column(
@@ -490,16 +528,19 @@ class _SearchScreenState extends State<SearchScreen> {
                                             ? 'بدون عنوان'
                                             : title,
                                         style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight:
+                                              FontWeight.bold,
                                           fontSize: 16,
                                         ),
                                       ),
                                     ),
+
                                     if (note['pinned'] == 1)
                                       const Icon(
                                         Icons.push_pin,
                                         size: 18,
                                       ),
+
                                     if (note['favorite'] == 1)
                                       const Icon(
                                         Icons.favorite,
@@ -513,7 +554,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                   Text(
                                     _preview(content),
                                     maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
+                                    overflow:
+                                        TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: Colors.grey.shade700,
                                     ),
