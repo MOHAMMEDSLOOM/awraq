@@ -556,44 +556,7 @@ class AwraqStore {
     );
   }
 
-  Future<void> updateNote({
-    required String id,
-    String? title,
-    String? contentJson,
-    String? contentText,
-    List<String>? tags,
-    String? color,
-  }) async {
-    final db = await database;
-
-    final old = await getNote(id);
-    if (old == null) return;
-
-    final newTitle = title ?? old['title'] as String;
-    final newText = contentText ?? old['content_text'] as String;
-
-    await _saveRevision(old);
-
-    final values = <String, Object?>{
-      'updated_at': _now(),
-      'word_count': _countWords('$newTitle $newText'),
-    };
-
-    if (title != null) values['title'] = title;
-    if (contentJson != null) values['content_json'] = contentJson;
-    if (contentText != null) values['content_text'] = contentText;
-    if (tags != null) values['tags_json'] = jsonEncode(tags);
-    if (color != null) values['color'] = color;
-
-    await db.update(
-      'notes',
-      values,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-
-    await _log('note', id, 'update');
-  }
+  
 
   Future<void> setNoteFlag(
     String id,
