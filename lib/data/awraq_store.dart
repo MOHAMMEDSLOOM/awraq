@@ -637,40 +637,128 @@ class AwraqStore {
     await _log('note', id, 'permanent_delete');
   }
 
-  // =========================
-  // البحث
+    // =========================
+  // البحث المتقدم والفلاتر
   // =========================
 
   Future<List<Map<String, dynamic>>> searchNotes(
     String query, {
     String? sectionId,
     bool includeArchived = false,
+    String? color,
+    bool? pinned,
+    bool? favorite,
+    String? tag,
+    DateTime? fromDate,
+    DateTime? toDate,
   }) async {
     final db = await database;
-    final text = '%${query.trim()}%';
 
     final conditions = <String>[
-      '(title LIKE ? OR content_text LIKE ? OR tags_json LIKE ?)',
       'deleted = 0',
       'locked = 0',
     ];
 
-    final args = <Object?>[text, text, text];
+    final args = <Object?>[];
+
+    final searchText = query.trim();
+
+    if (searchText.isNotEmpty) {
+      conditions.add('''
+        (
+          title LIKE ?
+          OR content_text LIKE ?
+          OR tags_json LIKE ?
+        )
+      ''');
+
+      final pattern = '%$searchText%';
+
+      args.addAll([
+        pattern,
+        pattern,
+        pattern,
+      ]);
+    }
 
     if (!includeArchived) {
       conditions.add('archived = 0');
     }
 
-    if (sectionId != null) {
+    if (sectionId != null && sectionId.isNotEmpty) {
       conditions.add('section_id = ?');
       args.add(sectionId);
+    }
+
+    if (color != null && color.isNotEmpty) {
+      conditions.add('color = ?');
+      args.add(color);
+    }
+
+    if (pinned != null) {
+      conditions.add('pinned = ?');
+      args.add(pinned ? 1 : 0);
+    }
+
+    if (favorite != null) {
+      conditions.add('favorite = ?');
+      args.add(favorite ? 1 : 0);
+    }
+
+    if (tag != null && tag.trim().isNotEmpty) {
+      conditions.add('tags_json LIKE ?');
+      args.add('%${tag.trim()}%');
+    }
+
+    if (fromDate != null) {
+      conditions.add('updated_at >= ?');
+      args.add(fromDate.toIso8601String());
+    }
+
+    if (toDate != null) {
+      final endOfDay = DateTime(
+        toDate.year,
+        toDate.month,
+        toDate.day,
+        23,
+        59,
+        59,
+        999,
+      );
+
+      conditions.add('updated_at <= ?');
+      args.add(endOfDay.toIso8601String());
     }
 
     return db.query(
       'notes',
       where: conditions.join(' AND '),
       whereArgs: args,
-      orderBy: 'updated_at DESC',
+      orderBy: 'pinned DESC, updated_at DESC',
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getAllNoteColors() async {
+    final db = await database;
+
+    return db.rawQuery('''
+      SELECT DISTINCT color
+      FROM notes
+      WHERE deleted = 0
+        AND archived = 0
+        AND locked = 0
+      ORDER BY color ASC
+    ''');
+  }
+
+  Future<List<Map<String, dynamic>>> getSearchSections() async {
+    final db = await database;
+
+    return db.query(
+      'sections',
+      columns: ['id', 'name', 'color', 'icon'],
+      where: 'deleted = 0 AND archived = 0 AND locked = 0',
+      orderBy: 'name ASC',
     );
   }
 
