@@ -556,7 +556,85 @@ class AwraqStore {
     );
   }
 
-  
+    // =========================
+  // تحديث الورقة والحفظ التلقائي
+  // =========================
+
+  Future<void> updateNote({
+    required String id,
+    required String title,
+    required String contentJson,
+    required String contentText,
+    required List<String> tags,
+    required String color,
+  }) async {
+    final db = await database;
+    final now = _now();
+    final tagsJson = jsonEncode(tags);
+    final wordCount = _countWords('$title $contentText');
+
+    bool changed = false;
+
+    await db.transaction((txn) async {
+      final results = await txn.query(
+        'notes',
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
+
+      if (results.isEmpty) {
+        throw StateError('الورقة غير موجودة');
+      }
+
+      final oldNote = results.first;
+
+      final contentChanged =
+          oldNote['title'] != title ||
+          oldNote['content_json'] != contentJson ||
+          oldNote['content_text'] != contentText ||
+          oldNote['tags_json'] != tagsJson;
+
+      changed =
+          contentChanged ||
+          oldNote['color'] != color;
+
+      if (!changed) return;
+
+      // حفظ النسخة السابقة عند تغير المحتوى
+      if (contentChanged) {
+        await txn.insert('revisions', {
+          'id': newId(),
+          'note_id': id,
+          'title': oldNote['title'] ?? '',
+          'content_json': oldNote['content_json'] ?? '',
+          'content_text': oldNote['content_text'] ?? '',
+          'tags_json': oldNote['tags_json'] ?? '[]',
+          'created_at': now,
+        });
+      }
+
+      // تحديث بيانات الورقة
+      await txn.update(
+        'notes',
+        {
+          'title': title,
+          'content_json': contentJson,
+          'content_text': contentText,
+          'tags_json': tagsJson,
+          'color': color,
+          'word_count': wordCount,
+          'updated_at': now,
+        },
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    });
+
+    if (changed) {
+      await _log('note', id, 'update');
+    }
+  }
 
   Future<void> setNoteFlag(
     String id,
