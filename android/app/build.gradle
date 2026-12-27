@@ -1,39 +1,44 @@
 plugins {
-id "com.android.application"
-id "kotlin-android"
-id "dev.flutter.flutter-gradle-plugin"
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
 }
 
 android {
-namespace "com.awraq.app"
+    namespace "com.awraq.app"
 
-compileSdk flutter.compileSdkVersion
-ndkVersion flutter.ndkVersion
+    compileSdk flutter.compileSdkVersion
+    ndkVersion flutter.ndkVersion
 
-compileOptions {
-    sourceCompatibility JavaVersion.VERSION_17
-    targetCompatibility JavaVersion.VERSION_17
-    coreLibraryDesugaringEnabled true
-}
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        coreLibraryDesugaringEnabled true
+    }
 
-kotlinOptions {
-    jvmTarget = JavaVersion.VERSION_17
-}
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17
+    }
 
-defaultConfig {
-    applicationId "com.awraq.app"
-    minSdk 23
-    targetSdk flutter.targetSdkVersion
-    versionCode 1
-    versionName "1.0.0"
-}
+    defaultConfig {
+        applicationId "com.awraq.app"
+        minSdk 23
+        targetSdk flutter.targetSdkVersion
+        versionCode 1
+        versionName "1.0.0"
+    }
 
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }
 }
 
 dependencies {
-coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
 }
 
 flutter {
-source "../.."
+    source "../.."
 }
